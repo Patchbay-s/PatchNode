@@ -314,6 +314,7 @@ Patchbay's is a family of free, independent apps.
 | <img src=".github/assets/brand/patchnode-mark-128.png" alt="" width="64"> | **PatchNode** | iPhone, iPad and Mac dashboard for your homelab | [Code](https://github.com/Patchbay-s/PatchNode) · [Site](https://patchbay-s.github.io/PatchNode/) · *you are here* |
 | <img src=".github/assets/brand/patchtime-mark-128.png" alt="" width="64"> | **PatchTime** | Overtime and work summaries | [Code](https://github.com/Patchbay-s/PatchTime) |
 | <img src=".github/assets/brand/patchprobe-mark-128.png" alt="" width="64"> | **PatchProbe** | Network scanner for macOS, Windows and Linux | [Code](https://github.com/Patchbay-s/PatchProbe) |
+| **PatchPad** | Game controller tester for macOS, Windows and Linux | [Code](https://github.com/Patchbay-s/PatchPad) |
 
 ## License and credits
 
