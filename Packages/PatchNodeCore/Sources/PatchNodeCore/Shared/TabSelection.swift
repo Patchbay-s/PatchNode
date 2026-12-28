@@ -12,6 +12,7 @@ public enum AppScreen: String, CaseIterable, Codable, Sendable, Hashable, Identi
     case tailscale
     case homeAssistant
     case glances
+    case media
 
     public var id: String { rawValue }
 
@@ -26,6 +27,7 @@ public enum AppScreen: String, CaseIterable, Codable, Sendable, Hashable, Identi
         case .tailscale: .tailscale
         case .homeAssistant: .homeAssistant
         case .glances: .glances
+        case .radarr, .sonarr, .lidarr, .prowlarr, .qBittorrent, .seerr, .aurral, .plex: .media
         }
     }
 

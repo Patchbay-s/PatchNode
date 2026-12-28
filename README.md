@@ -169,6 +169,17 @@ Across every service:
 - File systems usage and temperature sensors.
 - Glances API v4 and v3, optional password.
 
+### Media
+
+- One list of downloads from Radarr, Sonarr, Lidarr and qBittorrent, each shown
+  once. Pause, resume, delete, or look for another release, with confirmation.
+- One search: films and series through Seerr (or Overseerr, Jellyseerr), music
+  through Aurral, requested in one tap and a confirmation.
+- What's stuck: silent or failing Prowlarr indexers, blocked imports, failed or
+  sourceless downloads, disks almost full.
+- Releases of the next 30 days, on a screen and in a widget.
+- Quick actions: restart an LXC, a VM or a container, or scan a Plex library,
+  with your favorites on top. The Plex scan is also a shortcut.
 
 ## Security and privacy
 
@@ -208,6 +219,12 @@ Found a vulnerability? See [SECURITY.md](SECURITY.md).
 | AdGuard Home | Protection, queries, top domains | — | Dedicated user (basic auth) |
 | Home Assistant | Pinned entities | Run selected scenes and scripts | Long-lived token (non-admin user) |
 | Glances | CPU, memory, load, disks, sensors | — | None or password |
+| Radarr, Sonarr, Lidarr | Downloads, blocked imports, health, disks, upcoming releases | Delete a download, look for another release | API key |
+| Prowlarr | Silent or failing indexers, health | — | API key |
+| qBittorrent | Unfinished torrents | Pause, resume, delete | User and password |
+| Seerr | Search of films and series, pending requests | Request | API key |
+| Aurral | Search of music, music being looked for, disks | Request an album or a track | Personal API key |
+| Plex | Libraries | Scan a library | Plex token |
 
 ## Get started
 
@@ -267,6 +284,7 @@ conforms to the same `ServiceProvider` protocol (`healthCheck()`, `summary()`).
 | | `Packages/SecurityKit` | CrowdSec, Nginx Proxy Manager, AdGuard Home |
 | | `Packages/TailscaleKit` | Tailscale API with an OAuth client |
 | | `Packages/HomeServicesKit` | Home Assistant, Glances |
+| | `Packages/MediaKit` | Radarr, Sonarr, Lidarr, Prowlarr, qBittorrent, Seerr, Aurral, Plex |
 | Remote access | `Packages/RemoteAccessKit` | SSH client (SwiftNIO SSH), Proxmox termproxy and VNC, Docker Compose |
 | | `Packages/TerminalKit` | Shared terminal (SwiftTerm), palettes, demo shell |
 | Tooling | `scripts/` | Static checks of the Xcode project, of SwiftUI environment injection and of shipped host names; site generator |
@@ -338,7 +356,8 @@ shipped in the app (Settings › About › Licenses):
 | [noVNC](https://github.com/novnc/noVNC) (with pako) | Graphical console of VMs | MPL-2.0 (pako: MIT) |
 
 **Trademarks.** Proxmox, Docker, Portainer, Tailscale, Grafana, Prometheus,
-Uptime Kuma, CrowdSec, Nginx Proxy Manager, AdGuard, Home Assistant and Glances
+Uptime Kuma, CrowdSec, Nginx Proxy Manager, AdGuard, Home Assistant, Glances,
+Radarr, Sonarr, Lidarr, Prowlarr, qBittorrent, Seerr, Aurral and Plex
 are trademarks of their respective owners. PatchNode is an independent project,
 not affiliated with, sponsored or endorsed by Proxmox, Docker, Tailscale,
 Grafana or any other supported product. Apple, iPhone, iPad,

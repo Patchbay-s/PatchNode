@@ -32,6 +32,18 @@ enum ServiceHelp {
             return String(localized: "Sign in to Home Assistant with a dedicated non-admin user, then Profile > Security > Long-lived access tokens: create a token and paste it. Choose the entities to show afterwards; scenes and scripts run only after a confirmation.")
         case .glances:
             return String(localized: "Run Glances in web server mode (glances -w) behind your HTTPS reverse proxy. If it was started with --password, enter the user name and password (the default user is glances), otherwise leave both fields empty. Tip: add --disable-plugin processlist to make each refresh much lighter.")
+        case .radarr, .sonarr, .lidarr:
+            return String(localized: "In the service, Settings > General > Security: copy the API key and paste it. This key has every right: PatchNode only removes downloads after a confirmation. Add qBittorrent too to pause and resume.")
+        case .prowlarr:
+            return String(localized: "In Prowlarr, Settings > General > Security: copy the API key and paste it. PatchNode only reads: it finds the indexers that fail or stay silent.")
+        case .qBittorrent:
+            return String(localized: "Enter the user name and password of qBittorrent's web interface. It has a single account with every right and bans an address after a few wrong passwords, so a refused password is sent only once.")
+        case .seerr:
+            return String(localized: "In Seerr (or Overseerr, Jellyseerr), Settings > General: copy the API key and paste it. Requests sent with it are approved at once.")
+        case .aurral:
+            return String(localized: "In Aurral, Settings > Profile > Security & access: create a personal API key and paste it. The server's own key can't request music.")
+        case .plex:
+            return String(localized: "In Plex Web, open a film, then ⋯ > Get Info > View XML: the address ends with X-Plex-Token= and your token. Paste the token. It opens your Plex account: never share it.")
         }
     }
 
@@ -52,6 +64,14 @@ enum ServiceHelp {
         case .adGuardHome: "https://adguard.example.com"
         case .homeAssistant: "https://ha.example.com"
         case .glances: "https://glances.example.com"
+        case .radarr: "https://radarr.example.com"
+        case .sonarr: "https://sonarr.example.com"
+        case .lidarr: "https://lidarr.example.com"
+        case .prowlarr: "https://prowlarr.example.com"
+        case .qBittorrent: "https://torrent.example.com"
+        case .seerr: "https://requests.example.com"
+        case .aurral: "https://aurral.example.com"
+        case .plex: "https://plex.example.com"
         }
     }
 
@@ -66,7 +86,9 @@ enum ServiceHelp {
         case .crowdSec: String(localized: "Bouncer key")
         case .grafana: "glsa_…"
         case .homeAssistant: "eyJ…"
-        case .dockerSocketProxy, .adGuardHome, .nginxProxyManager, .prometheus, .alertmanager, .glances, .uptimeKuma: ""
+        case .dockerSocketProxy, .adGuardHome, .nginxProxyManager, .prometheus, .alertmanager, .glances, .uptimeKuma, .qBittorrent: ""
+        case .radarr, .sonarr, .lidarr, .prowlarr, .seerr, .aurral: String(localized: "API key")
+        case .plex: "X-Plex-Token"
         }
     }
 
@@ -80,6 +102,8 @@ enum ServiceHelp {
         case .tailscale: String(localized: "client-id:client-secret")
         case .crowdSec: String(localized: "Bouncer key")
         case .homeAssistant: String(localized: "Long-lived access token")
+        case .radarr, .sonarr, .lidarr, .prowlarr, .seerr, .aurral: String(localized: "API key")
+        case .plex: "X-Plex-Token"
         default: String(localized: "API token")
         }
     }
@@ -93,6 +117,7 @@ extension ServiceCategory {
         case .observability: String(localized: "Observability")
         case .networkAndSecurity: String(localized: "Network and security")
         case .home: String(localized: "Home")
+        case .media: String(localized: "Media")
         }
     }
 }
@@ -115,6 +140,14 @@ extension ServiceKind {
         case .adGuardHome: "AdGuard Home"
         case .nginxProxyManager: "Nginx Proxy Manager"
         case .glances: "Glances"
+        case .radarr: "Radarr"
+        case .sonarr: "Sonarr"
+        case .lidarr: "Lidarr"
+        case .prowlarr: "Prowlarr"
+        case .qBittorrent: "qBittorrent"
+        case .seerr: "Seerr"
+        case .aurral: "Aurral"
+        case .plex: "Plex"
         }
     }
 }

@@ -38,6 +38,27 @@ The app and Apple-platform tests were not built in the static audit environment.
       patchbay-s@proton.me, in each of the five languages.
 - [ ] 1.3: the new app icon shows on the Home Screen, in Settings and in widgets.
 
+## 1.4 — media and quick actions
+
+- [ ] Add each of the eight services from Settings; a wrong key or password is
+      refused with a clear message, and qBittorrent does not ban the device.
+- [ ] A torrent sent by Radarr or Sonarr appears once, with its film or series.
+- [ ] Pause and resume a torrent on qBittorrent 5 (and 4 if available).
+- [ ] Delete a test download; remove a season pack from Sonarr: every episode
+      leaves the queue.
+- [ ] "Look for another release" blocklists the release and starts a search.
+- [ ] Search a title with an accent, an apostrophe and "&"; request a film, a
+      series, an album and a track.
+- [ ] An indexer that never answers shows in "What's stuck".
+- [ ] The calendar shows the right days, and episodes at the local time.
+- [ ] Add the "Upcoming releases" widget in its three sizes.
+- [ ] Quick actions: restart a test LXC and a test container, scan a Plex
+      library; the star keeps a target on top, and on a row it never asks to act.
+- [ ] Shortcuts: "Scan a Plex library" asks for a confirmation.
+- [ ] VMs, LXC and containers still start, stop and restart from their own
+      screens.
+- [ ] Demo mode: the Media screen, the search and a request work offline.
+
 ## Screenshot review
 
 - [ ] Capture only in demo mode or with fabricated data.

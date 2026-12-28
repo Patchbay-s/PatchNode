@@ -6,6 +6,7 @@ import ObservabilityKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 /// Every object the views read with `@Environment(Type.self)`, in one place.
 /// Applied at the root of each scene, and again at the root of the
@@ -27,6 +28,7 @@ struct AppEnvironment: ViewModifier {
             .environment(model.tailscaleStore as TailscaleStore)
             .environment(model.securityStore as SecurityStore)
             .environment(model.homeStore as HomeStore)
+            .environment(model.mediaStore as MediaStore)
             .environment(model.terminals as TerminalSessionStore)
             .environment(model.consoles as ConsoleLauncher)
             .environment(model.ssh as SSHLauncher)

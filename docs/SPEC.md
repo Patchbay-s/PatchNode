@@ -45,6 +45,7 @@ PatchNode/
     ├── ObservabilityKit/   # Grafana, Prometheus, Alertmanager, Uptime Kuma
     ├── SecurityKit/        # CrowdSec, NPM, AdGuard
     ├── HomeServicesKit/    # Home Assistant, Glances
+    ├── MediaKit/           # 1.4 : Radarr, Sonarr, Lidarr, Prowlarr, qBittorrent, Seerr, Aurral, Plex
     ├── RemoteAccessKit/    # 1.2 : client SSH, consoles Proxmox (termproxy, VNC), Docker Compose
     └── TerminalKit/        # 1.2 : terminal SwiftTerm partagé, shell de démo
 ```
@@ -105,6 +106,11 @@ Un jeton dédié à l'app pour chaque service, jamais le compte admin. Ces infor
 | AdGuard Home | Utilisateur de l'interface | Compte dédié | `Authorization: Basic` |
 | Nginx Proxy Manager | Users > Add User, « View Only » | Lecture | `Authorization: Bearer <jeton via /api/tokens>` |
 | Glances | Option `--password` | Lecture | `Authorization: Basic` |
+| Radarr, Sonarr, Lidarr, Prowlarr | Settings > General > Security | Clé unique, tous les droits | `X-Api-Key: <clé>` |
+| Seerr | Settings > General | Clé d'administrateur | `X-Api-Key: <clé>` |
+| Aurral | Settings > Profile > Security & access | Clé personnelle d'un utilisateur autorisé à ajouter des albums | `X-Api-Key: <clé>` |
+| qBittorrent | Options > Web UI | Compte unique, tous les droits | Cookie de session (mémoire seulement) obtenu par `/api/v2/auth/login` |
+| Plex | Jeton du compte | Compte Plex | `X-Plex-Token: <jeton>`, jamais dans l'URL |
 
 Les noms exacts de menus et scopes peuvent varier selon les versions.
 
@@ -218,6 +224,27 @@ Base : `https://api.tailscale.com/api/v2`.
 | NPM | GET | `/api/nginx/proxy-hosts` | Hosts |
 | Glances | GET | `/api/4/all` | Métriques (`/api/3/` pour Glances 3) |
 
+### Médias (1.4)
+
+| Service | Méthode | Chemin | Usage |
+| --- | --- | --- | --- |
+| Radarr, Sonarr (`v3`), Lidarr (`v1`) | GET | `/api/v3/queue`, `/health`, `/diskspace`, `/calendar` | File, santé, disques, sorties |
+| Radarr, Sonarr, Lidarr | DELETE | `/api/v3/queue/{id}?removeFromClient=true&blocklist=…` | Retirer un téléchargement |
+| Prowlarr | GET | `/api/v1/indexer`, `/indexerstatus`, `/health`, `/history` | Indexeurs muets ou mis de côté |
+| qBittorrent | GET | `/api/v2/torrents/info` | Torrents |
+| qBittorrent | POST | `/api/v2/torrents/stop`, `/start` (v4 : `/pause`, `/resume`), `/delete` | Actions |
+| Seerr | GET | `/api/v1/request/count`, `/search` | Demandes en attente, recherche |
+| Seerr | POST | `/api/v1/request` | Demander un film ou une série |
+| Aurral | GET | `/api/requests/overview`, `/api/health`, `/api/search/unified` | Musique recherchée, disques, recherche |
+| Aurral | POST | `/api/library/albums/request`, `/api/library/downloads/track` | Demander un album ou un titre |
+| Plex | GET | `/library/sections`, `/library/sections/{id}/refresh` | Bibliothèques, lancer une analyse (action : jamais relancée) |
+
+Un téléchargement connu à la fois d'une file et de qBittorrent (`downloadId` = hash du torrent) n'apparaît qu'une fois ; une saison complète aussi. La pause passe toujours par qBittorrent.
+
+« Ça bloque » : import bloqué, téléchargement en échec, torrent sans source depuis plus d'une heure, disque rempli à 90 % ou plus (critique à 97 %), contrôles de santé des services (hors mises à jour), musique à départager dans Aurral, et indexeurs activés de Prowlarr qui sont mis de côté, muets (au moins 5 recherches, aucun résultat alors qu'un autre en trouve) ou sans aucune trace (au moins 10 recherches de leurs catégories avec résultats sur un autre indexeur). Seuls les 200 derniers événements sont lus ; les termes de recherche ne sont ni gardés ni journalisés.
+
+Une session qBittorrent expirée (403) est oubliée et rouverte au rafraîchissement suivant ; un mot de passe refusé met le service en pause (qBittorrent bannit l'adresse après quelques échecs).
+
 ## 5. Écrans et fonctionnalités
 
 Onglets : Tableau de bord, Proxmox, Docker, Observabilité, Réglages. Les services non configurés disparaissent de l'interface.
@@ -231,6 +258,8 @@ Onglets : Tableau de bord, Proxmox, Docker, Observabilité, Réglages. Les servi
 | Sécurité | Bans CrowdSec, hosts NPM, stats AdGuard | Lecture seule |
 | Tailscale | Appareils, dernière connexion, expiration de clé | Lecture seule |
 | Home Assistant | Entités choisies | Scènes et scripts sélectionnés |
+| Médias (1.4) | « Ça bloque », téléchargements, musique recherchée ; recherche unique ; sorties des 30 prochains jours | Pause, reprise, suppression, autre version ; demande d'un film, d'une série, d'un album ou d'un titre |
+| Actions rapides (1.4, éclair du tableau de bord) | Favoris, bibliothèques Plex, VM et LXC, conteneurs | Redémarrer, lancer une analyse |
 | Réglages | Ajout et test des services, aide par type, Face ID, intervalle de rafraîchissement, notifications locales (1.1), export et import de la configuration (1.1) | Tester, supprimer (efface aussi le jeton), importer (fusion ou remplacement confirmé) |
 
 Ajout d'un service : type, nom, URL (HTTPS obligatoire), jeton. L'app lance `healthCheck()` et n'enregistre le service que si le test réussit, avec un message clair sinon (injoignable, jeton refusé, droits insuffisants). Le jeton n'est jamais réaffiché ensuite.
@@ -239,9 +268,9 @@ Certificats TLS (1.1) : la date d'expiration du certificat de chaque service est
 
 Export et import (1.1) : fichier JSON versionné `PatchNode-configuration` (version 1) sans aucun secret : services (ID, type, nom, URL), favoris PromQL, épingles Home Assistant, onglets, ordre du tableau de bord. Import validé (taille ≤ 1 Mo, format, version, URL HTTPS, type connu, doublons par ID ou par type et adresse, favoris et épingles rattachés à un service importé), aperçu, puis fusion ou remplacement (confirmation nommée, Face ID, jetons des services retirés supprimés). QR code si l'export fait au plus 2 300 octets ; import d'un QR depuis une photo, sans autorisation caméra.
 
-Widgets : état global (petit), charge des nœuds Proxmox (moyen), conteneurs arrêtés ou en erreur (moyen). Heure de la dernière donnée affichée.
+Widgets : état global (petit), charge des nœuds Proxmox (moyen), conteneurs arrêtés ou en erreur (moyen), sorties à venir (petit, moyen, grand ; 1.4). Heure de la dernière donnée affichée.
 
-Raccourcis (App Intents) : « État du HomeLab », « Redémarrer la VM… », « Redémarrer le conteneur… », toujours avec confirmation.
+Raccourcis (App Intents) : « État du HomeLab », « Redémarrer la VM… », « Redémarrer le conteneur… », « Analyser une bibliothèque Plex » (1.4), toujours avec confirmation.
 
 ### Consoles, SSH et Compose (1.2)
 

@@ -264,10 +264,35 @@ struct HTTPClientTests {
         }
     }
 
+    @Test func deleteIsNeverRetriedOnRetryableError() async throws {
+        await withStub({ attempt in
+            attempt == 1 ? .failure(.timedOut) : .http(status: 200, body: sampleJSON)
+        }) { host in
+            let client = HTTPClient(session: makeSession(), maxAttempts: 3, backoff: 0)
+            let spec = HTTPRequestSpec(method: .delete, url: URL(string: "https://\(host)/api/v3/queue/42?blocklist=true")!)
+            await #expect(throws: HTTPClientError.unreachable) {
+                _ = try await client.send(spec)
+            }
+            #expect(StubRegistry.shared.requests(for: host).map(\.httpMethod) == ["DELETE"])
+        }
+    }
+
+    @Test(arguments: ["X-Plex-Token", "x-plex-token", "Cookie"])
+    func mediaCredentialsAreRedacted(header: String) {
+        let spec = HTTPRequestSpec(
+            method: .get, url: URL(string: "https://plex.example.invalid/library/sections?token=fake-token-1234")!,
+            headers: [header: "fake-token-1234", "Accept": "application/json"]
+        )
+        #expect(!spec.redactedDescription.contains("fake-token-1234"))
+        #expect(spec.redactedDescription.contains("\(header): <redacted>"))
+        #expect(spec.redactedDescription.contains("Accept: application/json"))
+    }
+
     @Test func onlyGetAllowsRetry() {
         #expect(HTTPRequestSpec.Method.get.allowsRetry)
         #expect(!HTTPRequestSpec.Method.post.allowsRetry)
         #expect(!HTTPRequestSpec.Method.put.allowsRetry)
+        #expect(!HTTPRequestSpec.Method.delete.allowsRetry)
     }
 
     @Test func postIsNotRetriedOn401() async throws {

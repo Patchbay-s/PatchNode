@@ -8,6 +8,9 @@ struct ActionOption: Identifiable, Hashable {
     let systemImage: String
     /// Forced stop: shown in red, with a data-loss warning in the confirmation.
     let isForced: Bool
+    /// Replaces the forced stop's warning for another destructive action
+    /// (deleting a download).
+    var warning: String? = nil
 }
 
 enum ActionOutcome {
@@ -29,6 +32,9 @@ struct ActionsSection: View {
     let serviceName: String
     /// Section header; "Actions" by default.
     var header: Text = Text("Actions")
+    /// Shown as one list row with this label instead of a section (quick
+    /// actions); meant for a single option.
+    var rowLabel: AnyView? = nil
     let perform: (ActionOption) async -> ActionOutcome
 
     @Environment(AppLockController.self) private var lockController
@@ -38,13 +44,26 @@ struct ActionsSection: View {
     @State private var lastOutcome: (option: ActionOption, outcome: ActionOutcome)?
 
     var body: some View {
-        Section {
+        if let rowLabel {
+            confirming(VStack(alignment: .leading, spacing: 6) { rows(label: rowLabel) })
+        } else {
+            confirming(Section { rows(label: nil) } header: { header })
+        }
+    }
+
+    @ViewBuilder
+    private func rows(label: AnyView?) -> some View {
+        Group {
             ForEach(options) { option in
                 Button {
                     pending = option
                 } label: {
-                    Label(option.title, systemImage: option.systemImage)
-                        .foregroundStyle(option.isForced ? Color.red : Color.accentColor)
+                    if let label {
+                        label
+                    } else {
+                        Label(option.title, systemImage: option.systemImage)
+                            .foregroundStyle(option.isForced ? Color.red : Color.accentColor)
+                    }
                 }
                 .disabled(running != nil || actionLog.inFlightTargets.contains(targetKey))
             }
@@ -68,10 +87,11 @@ struct ActionsSection: View {
                         .foregroundStyle(.red)
                 }
             }
-        } header: {
-            header
         }
-        .confirmationDialog(
+    }
+
+    private func confirming(_ content: some View) -> some View {
+        content.confirmationDialog(
             dialogTitle,
             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
             titleVisibility: .visible,
@@ -86,7 +106,9 @@ struct ActionsSection: View {
             }
             Button("Cancel", role: .cancel) { pending = nil }
         } message: { option in
-            if option.isForced {
+            if let warning = option.warning {
+                Text("\(warning) Target: \(targetDescription) (\(serviceName)).")
+            } else if option.isForced {
                 Text("Forced stop, like pulling the power plug: unsaved data in the guest may be lost. Prefer Shut down when possible. Target: \(targetDescription) (\(serviceName)).")
             } else {
                 Text("Target: \(targetDescription) (\(serviceName)).")

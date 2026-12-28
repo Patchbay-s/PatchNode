@@ -60,6 +60,14 @@ public enum DemoCatalog {
         case .adGuardHome: "adguard"
         case .nginxProxyManager: "npm"
         case .glances: "glances"
+        case .radarr: "radarr"
+        case .sonarr: "sonarr"
+        case .lidarr: "lidarr"
+        case .prowlarr: "prowlarr"
+        case .qBittorrent: "qbittorrent"
+        case .seerr: "seerr"
+        case .aurral: "aurral"
+        case .plex: "plex"
         }
     }
 
@@ -80,6 +88,14 @@ public enum DemoCatalog {
         case .adGuardHome: "Demo AdGuard"
         case .nginxProxyManager: "Demo NPM"
         case .glances: "Demo server"
+        case .radarr: "Demo Radarr"
+        case .sonarr: "Demo Sonarr"
+        case .lidarr: "Demo Lidarr"
+        case .prowlarr: "Demo Prowlarr"
+        case .qBittorrent: "Demo qBittorrent"
+        case .seerr: "Demo Seerr"
+        case .aurral: "Demo Aurral"
+        case .plex: "Demo Plex"
         }
     }
 
@@ -95,7 +111,8 @@ public enum DemoCatalog {
         case .nginxProxyManager: "demo@patchnode-demo.invalid:demo"
         case .homeAssistant: "demo-token"
         case .uptimeKuma: ""
-        case .dockerSocketProxy, .prometheus, .alertmanager, .adGuardHome, .glances: "demo:demo"
+        case .dockerSocketProxy, .prometheus, .alertmanager, .adGuardHome, .glances, .qBittorrent: "demo:demo"
+        case .radarr, .sonarr, .lidarr, .prowlarr, .seerr, .aurral, .plex: "demo-api-key"
         }
     }
 }

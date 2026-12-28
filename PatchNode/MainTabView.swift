@@ -7,6 +7,7 @@ import ObservabilityKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 enum AppTab: Hashable {
     case screen(AppScreen)
@@ -22,6 +23,7 @@ struct MainTabView: View {
     @Environment(TailscaleStore.self) private var tailscaleStore
     @Environment(SecurityStore.self) private var securityStore
     @Environment(HomeStore.self) private var homeStore
+    @Environment(MediaStore.self) private var mediaStore
     @AppStorage(TabSelection.storageKey) private var storedTabs = ""
     @AppStorage(DemoMode.key) private var demoMode = false
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
@@ -92,6 +94,7 @@ struct MainTabView: View {
         .onChange(of: homeDescriptors, initial: true) { _, descriptors in
             homeStore.configure(descriptors)
         }
+        .modifier(MediaConfiguration(descriptors: mediaDescriptors, store: mediaStore))
     }
 
     @TabContentBuilder<AppTab>
@@ -148,6 +151,10 @@ struct MainTabView: View {
         descriptors { $0.isHomeService }
     }
 
+    private var mediaDescriptors: [ServiceDescriptor] {
+        descriptors { $0.isMedia }
+    }
+
     /// The user's services, or the demo ones while the demo runs.
     private var allDescriptors: [ServiceDescriptor] {
         if demoMode { return DemoMode.descriptors }
@@ -175,6 +182,19 @@ struct MainTabView: View {
     }
 }
 
+/// Apart from the other families: one more `onChange` in the tab view's chain
+/// is too much for the type checker.
+private struct MediaConfiguration: ViewModifier {
+    let descriptors: [ServiceDescriptor]
+    let store: MediaStore
+
+    func body(content: Content) -> some View {
+        content.onChange(of: descriptors, initial: true) { _, descriptors in
+            store.configure(descriptors)
+        }
+    }
+}
+
 /// A service screen, without its navigation stack: a tab wraps it in one, the
 /// dashboard pushes it onto its own.
 struct ScreenView: View {
@@ -191,6 +211,7 @@ struct ScreenView: View {
         case .tailscale: TailscaleView()
         case .homeAssistant: HomeAssistantView()
         case .glances: GlancesView()
+        case .media: MediaView()
         }
     }
 }
@@ -207,6 +228,7 @@ extension AppScreen {
         case .tailscale: "Tailscale"
         case .homeAssistant: "Home Assistant"
         case .glances: "Glances"
+        case .media: String(localized: "Media")
         }
     }
 
@@ -221,6 +243,7 @@ extension AppScreen {
         case .tailscale: "network"
         case .homeAssistant: "house"
         case .glances: "gauge.with.dots.needle.33percent"
+        case .media: "play.rectangle.on.rectangle"
         }
     }
 }

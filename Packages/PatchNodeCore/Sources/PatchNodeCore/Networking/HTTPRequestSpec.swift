@@ -6,6 +6,8 @@ public struct HTTPRequestSpec: Sendable {
         case post = "POST"
         /// Portainer stack updates (1.2). Like POST, never retried.
         case put = "PUT"
+        /// Removing a download from a queue (1.4). Never retried either.
+        case delete = "DELETE"
 
         /// Only reads are ever sent twice (CLAUDE.md: no retry on POST, nor
         /// on any request that changes a state).
@@ -28,6 +30,7 @@ public struct HTTPRequestSpec: Sendable {
     /// plus headers no client sends today but that would carry a secret.
     static let sensitiveHeaderNames: Set<String> = [
         "authorization", "x-api-key", "proxy-authorization", "cookie", "x-auth-token",
+        "x-plex-token",
     ]
 
     /// URL without user info or query, which may carry credentials.

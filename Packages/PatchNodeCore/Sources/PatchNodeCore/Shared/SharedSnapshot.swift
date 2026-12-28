@@ -94,6 +94,42 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
         }
     }
 
+    /// A coming release (film, episode, album) from Radarr, Sonarr or Lidarr.
+    public struct UpcomingRelease: Codable, Sendable, Equatable, Identifiable {
+        public enum Kind: String, Codable, Sendable, Equatable {
+            case movie, episode, album
+        }
+
+        public let id: String
+        public let kind: Kind
+        /// Film, series or artist.
+        public let title: String
+        /// "S02E05 · Title" or the album's name.
+        public let detail: String?
+        public let date: Date
+        /// The date is a day, without a time (film and album releases).
+        public let isAllDay: Bool
+
+        public init(id: String, kind: Kind, title: String, detail: String?, date: Date, isAllDay: Bool) {
+            self.id = id; self.kind = kind; self.title = title
+            self.detail = detail; self.date = date; self.isAllDay = isAllDay
+        }
+    }
+
+    /// A Plex library an App Intent can have scanned.
+    public struct LibraryTarget: Codable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let serviceID: UUID
+        public let serviceName: String
+        /// Number of the section in Plex.
+        public let key: String
+        public let name: String
+
+        public init(id: String, serviceID: UUID, serviceName: String, key: String, name: String) {
+            self.id = id; self.serviceID = serviceID; self.serviceName = serviceName; self.key = key; self.name = name
+        }
+    }
+
     public var version: Int
     public var generatedAt: Date
     public var families: [Family]
@@ -101,10 +137,16 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
     public var containerIssues: [ContainerIssue]
     public var guests: [GuestTarget]
     public var containers: [ContainerTarget]
+    /// Coming releases, soonest first; nil without a media service. Optional: a
+    /// file written by an earlier version has none and stays readable.
+    public var upcoming: [UpcomingRelease]?
+    /// Plex libraries; optional for the same reason.
+    public var libraries: [LibraryTarget]?
 
     public init(
         generatedAt: Date, families: [Family] = [], nodes: [NodeLoad] = [], containerIssues: [ContainerIssue] = [],
-        guests: [GuestTarget] = [], containers: [ContainerTarget] = []
+        guests: [GuestTarget] = [], containers: [ContainerTarget] = [],
+        upcoming: [UpcomingRelease]? = nil, libraries: [LibraryTarget]? = nil
     ) {
         version = Self.formatVersion
         self.generatedAt = generatedAt
@@ -113,6 +155,8 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
         self.containerIssues = containerIssues
         self.guests = guests
         self.containers = containers
+        self.upcoming = upcoming
+        self.libraries = libraries
     }
 
     // MARK: Derived
@@ -136,22 +180,26 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
     /// Same widget-visible content (families, node load, container issues).
     public func hasSameWidgetContent(as other: SharedSnapshot) -> Bool {
         families == other.families && nodes == other.nodes && containerIssues == other.containerIssues
+            && upcoming == other.upcoming
     }
 
     /// Same content, whatever the time it was built: used to skip useless writes.
     public func hasSameContent(as other: SharedSnapshot) -> Bool {
         families == other.families && nodes == other.nodes && containerIssues == other.containerIssues
             && guests == other.guests && containers == other.containers
+            && upcoming == other.upcoming && libraries == other.libraries
     }
 
     /// Caps what is stored: the widgets show a handful of rows and the intents
     /// search by name.
-    public func bounded(nodes maxNodes: Int = 12, issues maxIssues: Int = 20, targets maxTargets: Int = 500) -> SharedSnapshot {
+    public func bounded(nodes maxNodes: Int = 12, issues maxIssues: Int = 20, targets maxTargets: Int = 500, upcoming maxUpcoming: Int = 20) -> SharedSnapshot {
         var copy = self
         copy.nodes = Array(nodes.prefix(maxNodes))
         copy.containerIssues = Array(containerIssues.prefix(maxIssues))
         copy.guests = Array(guests.prefix(maxTargets))
         copy.containers = Array(containers.prefix(maxTargets))
+        copy.libraries = libraries.map { Array($0.prefix(maxTargets)) }
+        copy.upcoming = upcoming.map { Array($0.prefix(maxUpcoming)) }
         return copy
     }
 }

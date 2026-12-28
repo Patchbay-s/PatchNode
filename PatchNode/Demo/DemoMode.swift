@@ -7,11 +7,12 @@ import ObservabilityKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 nonisolated extension DemoMode {
     /// Registers the demo responders for the demo hosts. Once, at launch.
     static func installResponders() {
-        let responders: [ServiceKind: any DemoResponder] = [
+        var responders: [ServiceKind: any DemoResponder] = [
             .proxmoxVE: ProxmoxDemoResponder(),
             .proxmoxBackupServer: PBSDemoResponder(),
             .dockerSocketProxy: DockerDemoResponder(portainer: false),
@@ -27,6 +28,8 @@ nonisolated extension DemoMode {
             .homeAssistant: HomeAssistantDemoResponder(),
             .glances: GlancesDemoResponder(),
         ]
+        let lab = MediaDemoResponder.Lab()
+        for kind in MediaProvider.supportedKinds { responders[kind] = MediaDemoResponder(kind: kind, lab: lab) }
         for (kind, responder) in responders {
             DemoServer.register(responder, host: DemoCatalog.host(for: kind))
         }

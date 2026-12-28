@@ -5,6 +5,7 @@ import SwiftData
 import PatchNodeCore
 import ProxmoxKit
 import DockerKit
+import MediaKit
 
 // App Intents run in the app process, possibly without any UI. Entities and
 // queries are `nonisolated`: the target defaults to MainActor isolation, but the
@@ -49,6 +50,14 @@ nonisolated enum IntentClients {
         let token = await token(for: service) ?? ""
         if service.kind.requiresCredential && token.isEmpty { return nil }
         return DockerClient(flavor: service.kind.dockerFlavor, baseURL: service.url, credential: token, engineName: service.name)
+    }
+
+    /// Never retried: Plex launches a scan with a GET.
+    static func plex(_ serviceID: UUID) async -> PlexClient? {
+        guard let service = await IntentServices.descriptor(serviceID), service.kind == .plex,
+              let token = await token(for: service)
+        else { return nil }
+        return PlexClient(baseURL: service.url, token: token, httpClient: HTTPClient(maxAttempts: 1))
     }
 
     static func snapshot() -> SharedSnapshot? {
@@ -147,6 +156,85 @@ nonisolated struct ContainerEntityQuery: EntityStringQuery {
 
     private func all() -> [ContainerEntity] {
         (IntentClients.snapshot()?.containers ?? []).map { ContainerEntity(target: $0) }
+    }
+}
+
+nonisolated struct PlexLibraryEntity: AppEntity {
+    let target: SharedSnapshot.LibraryTarget
+    var id: String { target.id }
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { TypeDisplayRepresentation(name: "Plex library") }
+    static var defaultQuery: PlexLibraryEntityQuery { PlexLibraryEntityQuery() }
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(target.name)", subtitle: "\(target.serviceName)")
+    }
+}
+
+nonisolated struct PlexLibraryEntityQuery: EntityStringQuery {
+    func entities(for identifiers: [String]) async throws -> [PlexLibraryEntity] {
+        all().filter { identifiers.contains($0.id) }
+    }
+
+    func entities(matching string: String) async throws -> [PlexLibraryEntity] {
+        let query = string.trimmingCharacters(in: .whitespaces)
+        return all().filter { $0.target.name.localizedStandardContains(query) }
+    }
+
+    func suggestedEntities() async throws -> [PlexLibraryEntity] {
+        all()
+    }
+
+    private func all() -> [PlexLibraryEntity] {
+        (IntentClients.snapshot()?.libraries ?? []).map { PlexLibraryEntity(target: $0) }
+    }
+}
+
+// MARK: - Plex scan
+
+/// Has Plex look for new files in a library, with the same rules as the restart
+/// intents.
+struct ScanPlexLibraryIntent: AppIntent {
+    static var title: LocalizedStringResource { "Scan a Plex library" }
+    static var description: IntentDescription {
+        IntentDescription("Has Plex look for new files in a library, after a confirmation naming it.")
+    }
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresLocalDeviceAuthentication }
+    static var openAppWhenRun: Bool { false }
+
+    @Parameter(title: "Plex library")
+    var library: PlexLibraryEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Scan \(\.$library)")
+    }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let refusal = IntentDeviceSecurity.refusal { return .result(dialog: refusal) }
+        let target = library.target
+        guard let client = await IntentClients.plex(target.serviceID) else {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "The service is unavailable; nothing was sent.")))
+        }
+        // Same check as for VMs: the name comes from the server, not the snapshot.
+        let current: PlexLibrary?
+        do {
+            current = try await client.libraries().first { $0.key == target.key }
+        } catch {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Plex couldn't be read; nothing was sent. Check in PatchNode.")))
+        }
+        guard let current, current.title == target.name else {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "This library changed since PatchNode last refreshed; nothing was sent. Open PatchNode and try again.")))
+        }
+        let name = "“\(current.title)” (\(target.serviceName))"
+        try await requestConfirmation(
+            dialog: IntentDialog(stringLiteral: String(localized: "Scan the Plex library \(name)?"))
+        )
+        do {
+            try await client.scan(libraryKey: current.key)
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Scan of \(name) started.")))
+        } catch {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "The scan of \(name) couldn't be sent or confirmed. Check in PatchNode.")))
+        }
     }
 }
 
@@ -302,6 +390,15 @@ nonisolated struct PatchNodeShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Restart a container",
             systemImageName: "shippingbox"
+        )
+        AppShortcut(
+            intent: ScanPlexLibraryIntent(),
+            phrases: [
+                "Scan a Plex library with \(.applicationName)",
+                "Analyser une bibliothèque Plex avec \(.applicationName)",
+            ],
+            shortTitle: "Scan a Plex library",
+            systemImageName: "arrow.triangle.2.circlepath"
         )
     }
 }

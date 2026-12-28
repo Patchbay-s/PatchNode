@@ -183,6 +183,14 @@ public enum GuideLibrary {
         case .adGuardHome: adGuardHomeGuide
         case .nginxProxyManager: nginxProxyManagerGuide
         case .glances: glancesGuide
+        case .radarr: radarrGuide
+        case .sonarr: sonarrGuide
+        case .lidarr: lidarrGuide
+        case .prowlarr: prowlarrGuide
+        case .qBittorrent: qBittorrentGuide
+        case .seerr: seerrGuide
+        case .aurral: aurralGuide
+        case .plex: plexGuide
         }
     }
 }
