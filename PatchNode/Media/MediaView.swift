@@ -266,16 +266,18 @@ struct MediaDownloadView: View {
     private func options(_ download: MediaDownload) -> [ActionOption] {
         var options: [ActionOption] = []
         if download.canPause {
-            options.append(ActionOption(id: MediaDownloadAction.pause.rawValue, title: String(localized: "Pause"), systemImage: "pause.fill", isForced: false))
+            options.append(ActionOption(id: MediaDownloadAction.pause.rawValue, title: String(localized: "Pause"), systemImage: "pause.fill", isForced: false, serviceName: download.torrent?.serviceName))
         }
         if download.canResume {
-            options.append(ActionOption(id: MediaDownloadAction.resume.rawValue, title: String(localized: "Resume"), systemImage: "play.fill", isForced: false))
+            options.append(ActionOption(id: MediaDownloadAction.resume.rawValue, title: String(localized: "Resume"), systemImage: "play.fill", isForced: false, serviceName: download.torrent?.serviceName))
         }
         if download.queueEntry != nil {
             options.append(ActionOption(
                 id: MediaDownloadAction.blocklist.rawValue, title: String(localized: "Look for another release"),
                 systemImage: "arrow.triangle.2.circlepath", isForced: true,
-                warning: String(localized: "This release is removed with its files and never taken again; another one is searched if the service is set up to.")
+                warning: download.itemCount > 1
+                    ? String(localized: "This release is removed with its files, for its \(download.itemCount) items, and never taken again; another one is searched if the service is set up to.")
+                    : String(localized: "This release is removed with its files and never taken again; another one is searched if the service is set up to.")
             ))
         } else if download.torrent != nil {
             options.append(ActionOption(

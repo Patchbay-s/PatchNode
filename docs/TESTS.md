@@ -50,6 +50,9 @@ The app and Apple-platform tests were not built in the static audit environment.
 - [ ] Search a title with an accent, an apostrophe and "&"; request a film, a
       series, an album and a track.
 - [ ] An indexer that never answers shows in "What's stuck".
+- [ ] Open a search result before the search ends, then go back: what was found
+      is still there.
+- [ ] Start a Plex scan while leaving Wi-Fi: Diagnostics shows one request.
 - [ ] The calendar shows the right days, and episodes at the local time.
 - [ ] Add the "Upcoming releases" widget in its three sizes.
 - [ ] Quick actions: restart a test LXC and a test container, scan a Plex

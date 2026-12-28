@@ -35,11 +35,12 @@ public struct PlexClient: Sendable {
     }
 
     /// Scans a library for new files. Plex launches it with a GET, but it is an
-    /// action: give this client a transport that never retries
-    /// (`maxAttempts: 1`), like for a POST.
+    /// action: marked as one, it is never sent twice, like a POST.
     public func scan(libraryKey: String) async throws {
         guard PlexLibrary.isKey(libraryKey) else { throw ServiceProviderError.invalidResponse }
-        try await httpClient.sendAction(get(["library", "sections", libraryKey, "refresh"]))
+        var spec = get(["library", "sections", libraryKey, "refresh"])
+        spec.isAction = true
+        try await httpClient.sendAction(spec)
     }
 }
 

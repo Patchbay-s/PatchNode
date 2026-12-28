@@ -38,6 +38,8 @@ public struct MediaDownload: Sendable, Hashable, Identifiable {
 
     public struct Torrent: Sendable, Hashable {
         public let serviceID: UUID
+        /// The one that pauses and resumes, not Radarr or Sonarr.
+        public let serviceName: String
         public let hash: String
     }
 

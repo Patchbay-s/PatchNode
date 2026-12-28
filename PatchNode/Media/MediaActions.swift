@@ -48,7 +48,7 @@ extension ServiceStore where Snapshot == MediaServiceSnapshot, Inventory == Medi
             }
         }
         // The list refreshes in the background: the result shows right away.
-        Task { await refresh() }
+        Task { await refreshAfterAction() }
         return outcome
     }
 
@@ -63,7 +63,7 @@ extension ServiceStore where Snapshot == MediaServiceSnapshot, Inventory == Medi
             case .alreadyRequested: String(localized: "Already there or already requested.")
             }
         }
-        Task { await refresh() }
+        Task { await refreshAfterAction() }
         return outcome
     }
 
@@ -73,7 +73,7 @@ extension ServiceStore where Snapshot == MediaServiceSnapshot, Inventory == Medi
             try await PlexClient(baseURL: service.url, token: credential, httpClient: http).scan(libraryKey: libraryKey)
             return String(localized: "Scan started.")
         }
-        Task { await refresh() }
+        Task { await refreshAfterAction() }
         return outcome
     }
 
@@ -102,6 +102,11 @@ extension ServiceStore where Snapshot == MediaServiceSnapshot, Inventory == Medi
         } catch ServiceProviderError.unauthorized {
             reportRejectedToken(for: serviceID, state: .unauthorized)
             return .failed(String(localized: "The token was rejected."))
+        } catch ServiceProviderError.forbidden where service.kind == .qBittorrent {
+            // The login itself was refused (address banned): the password isn't
+            // sent again by the refresh that follows.
+            reportRejectedToken(for: serviceID, state: .forbidden)
+            return .failed(String(localized: "Refused by the service: this account lacks the right, or its quota is used up."))
         } catch ServiceProviderError.forbidden {
             // Seerr's quota or a right missing for this action only: the service
             // itself still answers, so it isn't paused.

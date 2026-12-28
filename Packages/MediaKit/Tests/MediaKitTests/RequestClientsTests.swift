@@ -211,6 +211,7 @@ struct PlexClientTests {
         ])
         _ = try await client(fake).libraries()
         try await client(fake).scan(libraryKey: "12")
+        #expect(await fake.receivedSpecs.last?.allowsRetry == false)
         let specs = await fake.receivedSpecs
         #expect(specs.map(\.url.absoluteString) == [
             "https://plex.example.invalid/library/sections", "https://plex.example.invalid/library/sections/12/refresh",

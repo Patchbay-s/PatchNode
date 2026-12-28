@@ -11,6 +11,8 @@ struct ActionOption: Identifiable, Hashable {
     /// Replaces the forced stop's warning for another destructive action
     /// (deleting a download).
     var warning: String? = nil
+    /// The service that carries it out, when it isn't the section's.
+    var serviceName: String? = nil
 }
 
 enum ActionOutcome {
@@ -107,11 +109,11 @@ struct ActionsSection: View {
             Button("Cancel", role: .cancel) { pending = nil }
         } message: { option in
             if let warning = option.warning {
-                Text("\(warning) Target: \(targetDescription) (\(serviceName)).")
+                Text("\(warning) Target: \(targetDescription) (\(option.serviceName ?? serviceName)).")
             } else if option.isForced {
-                Text("Forced stop, like pulling the power plug: unsaved data in the guest may be lost. Prefer Shut down when possible. Target: \(targetDescription) (\(serviceName)).")
+                Text("Forced stop, like pulling the power plug: unsaved data in the guest may be lost. Prefer Shut down when possible. Target: \(targetDescription) (\(option.serviceName ?? serviceName)).")
             } else {
-                Text("Target: \(targetDescription) (\(serviceName)).")
+                Text("Target: \(targetDescription) (\(option.serviceName ?? serviceName)).")
             }
         }
     }
@@ -132,7 +134,7 @@ struct ActionsSection: View {
             lastOutcome = (option, .failed(String(localized: "Authentication failed or cancelled; nothing was done.")))
             return
         }
-        let entry = actionLog.begin(service: serviceName, target: targetDescription, action: option.title)
+        let entry = actionLog.begin(service: option.serviceName ?? serviceName, target: targetDescription, action: option.title)
         let outcome = await perform(option)
         lastOutcome = (option, outcome)
         switch outcome {

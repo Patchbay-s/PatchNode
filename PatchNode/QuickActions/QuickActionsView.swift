@@ -104,11 +104,15 @@ struct QuickActionsView: View {
     @Environment(ProxmoxStore.self) private var proxmoxStore
     @Environment(DockerStore.self) private var dockerStore
     @Environment(MediaStore.self) private var mediaStore
+    @Environment(ActionLog.self) private var actionLog
     @AppStorage(QuickActionFavorites.key) private var storedFavorites = ""
     @AppStorage(RefreshSettings.key) private var refreshInterval = RefreshSettings.defaultInterval
     @State private var searchText = ""
 
-    private var stores: [any ManagedStore] { [proxmoxStore, dockerStore, mediaStore] }
+    /// The media services only matter here for the libraries of Plex.
+    private var stores: [any ManagedStore] {
+        mediaStore.services(of: .plex).isEmpty ? [proxmoxStore, dockerStore] : [proxmoxStore, dockerStore, mediaStore]
+    }
 
     var body: some View {
         let libraries = mediaStore.inventory.sharedLibraryTargets().map(QuickTarget.library)
@@ -190,6 +194,8 @@ struct QuickActionsView: View {
                     .labelStyle(.iconOnly)
                     .foregroundStyle(.yellow)
             }
+            // Moving the row would lose the result of the action it runs.
+            .disabled(actionLog.inFlightTargets.contains(target.targetKey))
         }
         // Two buttons in one row: each reacts to its own tap only.
         .buttonStyle(.borderless)
@@ -216,13 +222,13 @@ struct QuickActionsView: View {
                 return .failed(String(localized: "This target can't be acted on."))
             }
             let outcome = await proxmoxStore.perform(.reboot, on: actionTarget)
-            Task { await proxmoxStore.refresh() }
+            Task { await proxmoxStore.refreshAfterAction() }
             return outcome
         case .container(let container):
             let outcome = await dockerStore.perform(
                 .restart, on: DockerHost(shared: container), containerID: container.containerID, serviceID: container.serviceID
             )
-            Task { await dockerStore.refresh() }
+            Task { await dockerStore.refreshAfterAction() }
             return outcome
         case .library(let library):
             return await mediaStore.scan(libraryKey: library.key, on: library.serviceID)

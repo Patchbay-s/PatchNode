@@ -74,8 +74,12 @@ struct MediaSearchView: View {
             }
         }
         .onDisappear {
-            // Opening a result keeps the list; an unfinished search stops.
-            if phase == .searching { reset() }
+            // Opening a result keeps the list; an unfinished search stops with
+            // what it already found.
+            guard phase == .searching else { return }
+            searchTask?.cancel()
+            searchTask = nil
+            phase = found.isEmpty && failures.isEmpty ? .idle : .done
         }
     }
 

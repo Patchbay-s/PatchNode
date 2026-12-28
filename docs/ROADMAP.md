@@ -35,6 +35,10 @@ consoles, Docker Compose management, and demo mode.
       (also a shortcut).
 - [ ] On-device checks against real services (see [TESTS.md](TESTS.md)).
 - [ ] Website, App Store description and screenshots, once checked on a device.
+- [x] End-of-phase reviews (security, concurrency, performance): no critical
+      or high finding; the medium ones fixed, except the network savings below.
+- [ ] Media, network savings: read only unfinished torrents, keep the calendar,
+      disks, health and indexers for 10 minutes, refresh only the service acted on.
 - [ ] Local notifications for what is stuck.
 
 ## Next

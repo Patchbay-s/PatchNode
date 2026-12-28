@@ -126,7 +126,7 @@ extension MediaInventory {
                 id: "\(snapshot.serviceID.uuidString)|\(torrent.hash)", title: torrent.name, detail: torrent.category, itemCount: 1,
                 serviceName: snapshot.serviceName, kind: snapshot.kind, state: torrent.downloadState, size: torrent.size,
                 progress: torrent.progress, speed: torrent.downloadSpeed, secondsLeft: torrent.eta, messages: [],
-                queueEntry: nil, torrent: .init(serviceID: snapshot.serviceID, hash: torrent.hash)
+                queueEntry: nil, torrent: .init(serviceID: snapshot.serviceID, serviceName: snapshot.serviceName, hash: torrent.hash)
             ))
         }
         return result.sorted {
@@ -162,7 +162,7 @@ extension MediaInventory {
             speed: match?.torrent.downloadSpeed, secondsLeft: match?.torrent.eta ?? first.secondsLeft,
             messages: records.flatMap(\.messages).filter { seen.insert($0).inserted },
             queueEntry: .init(serviceID: snapshot.serviceID, kind: snapshot.kind, id: first.id),
-            torrent: match.map { .init(serviceID: $0.snapshot.serviceID, hash: $0.torrent.hash) }
+            torrent: match.map { .init(serviceID: $0.snapshot.serviceID, serviceName: $0.snapshot.serviceName, hash: $0.torrent.hash) }
         )
     }
 

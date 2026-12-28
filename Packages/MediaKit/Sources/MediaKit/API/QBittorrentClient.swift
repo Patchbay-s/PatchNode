@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -77,18 +78,20 @@ public struct QBittorrentClient: Sendable {
 
     /// Runs `work` with the session's cookie. An expired session answers 403:
     /// it is forgotten and reported as an unexpected answer, not as a refused
-    /// password, so the next refresh signs in again. Nothing is sent twice.
+    /// password, so the next refresh signs in again. A 403 right after signing
+    /// in is a real refusal and pauses the service, instead of a login at every
+    /// refresh. Nothing is sent twice.
     private func withSession<T: Sendable>(_ work: (_ headers: [String: String]) async throws -> T) async throws -> T {
-        let cookie = try await sessionCookie()
+        let (cookie, isNew) = try await sessionCookie()
         do {
             return try await work(cookie.isEmpty ? [:] : ["Cookie": cookie])
         } catch ServiceProviderError.forbidden {
             await tokenCache.invalidate(serviceID, token: cookie)
-            throw ServiceProviderError.unexpectedStatus(403)
+            throw isNew ? ServiceProviderError.forbidden : .unexpectedStatus(403)
         }
     }
 
-    private func sessionCookie() async throws -> String {
+    private func sessionCookie() async throws -> (cookie: String, isNew: Bool) {
         let parts = credential.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
         guard parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty else { throw ServiceProviderError.unauthorized }
         let spec = HTTPRequestSpec(
@@ -97,7 +100,8 @@ public struct QBittorrentClient: Sendable {
             body: Data(encodedPairs([("username", String(parts[0])), ("password", String(parts[1]))]).utf8)
         )
         let httpClient = httpClient
-        return try await tokenCache.token(for: serviceID, credential: "\(baseURL.absoluteString)\n\(credential)") {
+        let signedIn = Mutex(false)
+        let cookie = try await tokenCache.token(for: serviceID, credential: "\(baseURL.absoluteString)\n\(credential)") {
             // 401, or 200 "Fails." before qBittorrent 5.2: wrong password. 403:
             // too many failures, this IP is banned for a while. Both pause the
             // service (never tried again on their own).
@@ -112,8 +116,10 @@ public struct QBittorrentClient: Sendable {
             }
             // No cookie: authentication is bypassed for this network.
             let cookie = Self.sessionCookie(in: response.value(forHTTPHeaderField: "Set-Cookie") ?? "")
+            signedIn.withLock { $0 = true }
             return AccessToken(value: cookie ?? "", expiresAt: Date.now.addingTimeInterval(Self.sessionLifetime))
         }
+        return (cookie, signedIn.withLock { $0 })
     }
 
     /// `SID=…` or `QBT_SID_8080=…` among the cookies set by the answer (a proxy

@@ -132,10 +132,11 @@ struct QBittorrentClientTests {
     }
 
     @Test func expiredSessionIsForgottenAndNothingIsSentTwice() async throws {
-        let fake = routes(info: .forbidden)
         let cache = AccessTokenCache()
+        _ = try await client(routes(), cache: cache).torrents()
+        let fake = routes(info: .forbidden)
         await #expect(throws: ServiceProviderError.unexpectedStatus(403)) { try await client(fake, cache: cache).torrents() }
-        #expect(await fake.receivedPaths == [F.loginPath, F.infoPath])
+        #expect(await fake.receivedPaths == [F.infoPath])
         #expect(await cache.cachedCount == 0)
         // The next refresh signs in again.
         let next = routes()
@@ -144,10 +145,19 @@ struct QBittorrentClientTests {
     }
 
     @Test func expiredSessionDuringAnActionIsNotReplayed() async throws {
-        let fake = routes(["/api/v2/torrents/stop": .forbidden])
         let cache = AccessTokenCache()
+        _ = try await client(routes(), cache: cache).torrents()
+        let fake = routes(["/api/v2/torrents/stop": .forbidden])
         await #expect(throws: ServiceProviderError.unexpectedStatus(403)) { try await client(fake, cache: cache).pause(hash: F.hashA) }
-        #expect(await fake.receivedPaths == [F.loginPath, "/api/v2/torrents/stop"])
+        #expect(await fake.receivedPaths == ["/api/v2/torrents/stop"])
+        #expect(await cache.cachedCount == 0)
+    }
+
+    @Test func refusalRightAfterSigningInPausesTheService() async throws {
+        let fake = routes(info: .forbidden)
+        let cache = AccessTokenCache()
+        await #expect(throws: ServiceProviderError.forbidden) { try await client(fake, cache: cache).torrents() }
+        #expect(await fake.receivedPaths == [F.loginPath, F.infoPath])
         #expect(await cache.cachedCount == 0)
     }
 

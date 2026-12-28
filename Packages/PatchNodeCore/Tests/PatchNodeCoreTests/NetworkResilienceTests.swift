@@ -97,6 +97,18 @@ struct MisdirectedRequestTests {
         }
     }
 
+    /// Plex launches a scan with a GET.
+    @Test(arguments: [StubResponse.http(status: 421, body: Data()), .failure(.networkConnectionLost)])
+    func actionSentWithAGetIsNeverResent(response: StubResponse) async throws {
+        let counter = SessionCounter()
+        await withStub({ _ in response }) { host in
+            let client = HTTPClient(sessions: RenewableSession(make: counter.make), maxAttempts: 2, backoff: 0, label: nil, log: nil)
+            let spec = HTTPRequestSpec(method: .get, url: URL(string: "https://\(host)/library/sections/1/refresh")!, isAction: true)
+            await #expect(throws: ServiceProviderError.self) { try await client.fetchOK(spec) }
+            #expect(StubRegistry.shared.requests(for: host).count == 1)
+        }
+    }
+
     @Test func postGetting421IsNeverResent() async throws {
         let counter = SessionCounter()
         try await withStub({ _ in .http(status: 421, body: Data()) }) { host in

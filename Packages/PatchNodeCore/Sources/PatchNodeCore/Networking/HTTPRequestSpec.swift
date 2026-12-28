@@ -18,12 +18,19 @@ public struct HTTPRequestSpec: Sendable {
     public var url: URL
     public var headers: [String: String]
     public var body: Data?
+    /// A GET that changes a state (Plex launches a scan with one): never sent
+    /// twice, like a POST.
+    public var isAction: Bool
 
-    public init(method: Method, url: URL, headers: [String: String] = [:], body: Data? = nil) {
+    /// Only requests that read are ever sent again.
+    public var allowsRetry: Bool { method.allowsRetry && !isAction }
+
+    public init(method: Method, url: URL, headers: [String: String] = [:], body: Data? = nil, isAction: Bool = false) {
         self.method = method
         self.url = url
         self.headers = headers
         self.body = body
+        self.isAction = isAction
     }
 
     /// Compared case-insensitively: covers Authorization, X-API-Key and X-Api-Key,

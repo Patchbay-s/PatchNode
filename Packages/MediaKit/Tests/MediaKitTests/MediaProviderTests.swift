@@ -68,8 +68,9 @@ struct MediaProviderTests {
         }
     }
 
-    @Test func healthCheckExpiredSessionIsNotARefusedPassword() async throws {
-        #expect(describe(try await provider(.qBittorrent, httpClient: fake(.forbidden)).healthCheck()) == "degraded: HTTP 403")
+    /// An expired session is told apart in `QBittorrentClientTests`.
+    @Test func healthCheckRefusedRightAfterSigningInIsUnauthorized() async throws {
+        #expect(describe(try await provider(.qBittorrent, httpClient: fake(.forbidden)).healthCheck()) == "unauthorized")
     }
 
     @Test(arguments: MediaProvider.supportedKinds)

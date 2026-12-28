@@ -4151,6 +4151,41 @@
         }
       }
     },
+    "This release is removed with its files, for its %lld items, and never taken again; another one is searched if the service is set up to." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Version wird samt Dateien für alle %lld Elemente gelöscht und nie wieder geladen; eine andere wird gesucht, wenn der Dienst so eingestellt ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This release is removed with its files, for its %lld items, and never taken again; another one is searched if the service is set up to."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta versión se elimina con sus archivos, para sus %lld elementos, y no se volverá a descargar; se busca otra si el servicio está configurado para ello."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version est supprimée avec ses fichiers, pour ses %lld éléments, et ne sera plus jamais reprise ; une autre est cherchée si le service est réglé pour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa versione viene rimossa con i suoi file, per i suoi %lld elementi, e non verrà più ripresa; ne viene cercata un'altra se il servizio è configurato per farlo."
+          }
+        }
+      }
+    },
     "%@" : {
       "localizations" : {
         "de" : {

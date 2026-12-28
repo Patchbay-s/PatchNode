@@ -45,11 +45,12 @@ extension HTTPClientProtocol {
     }
 }
 
-/// A secondary read: nil when it fails (missing right, older version), so the
-/// service's main data still shows. Cancellation goes through.
-func optional<T: Sendable>(_ work: @Sendable () async throws -> T) async throws -> T? {
+/// A secondary read: nil when it fails (missing right, older version) or takes
+/// too long, so the service's main data still shows within the time a refresh
+/// allows. Cancellation goes through.
+func optional<T: Sendable>(timeout: Double = 6, _ work: @escaping @Sendable () async throws -> T) async throws -> T? {
     do {
-        return try await work()
+        return try await withTimeout(seconds: timeout, work)
     } catch let error as CancellationError {
         throw error
     } catch {
