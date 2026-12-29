@@ -146,7 +146,7 @@ public final class HTTPClient: HTTPClientProtocol, Sendable {
                     // is never sent twice.
                     record(spec, attempt, started, http, connection, .misdirected, fresh)
                     sessions.renew(replacing: session)
-                    if spec.method.allowsRetry && !retriedMisdirected {
+                    if spec.allowsRetry && !retriedMisdirected {
                         retriedMisdirected = true
                         fresh = true
                         continue
@@ -191,7 +191,7 @@ public final class HTTPClient: HTTPClientProtocol, Sendable {
                     // or the service removed. A GET goes again once on the new
                     // session; a POST may have been sent and is never resent.
                     if sessions.isClosed { throw CancellationError() }
-                    if spec.method.allowsRetry && !retriedReset && sessions.current !== session {
+                    if spec.allowsRetry && !retriedReset && sessions.current !== session {
                         retriedReset = true
                         fresh = true
                         continue
@@ -200,7 +200,7 @@ public final class HTTPClient: HTTPClientProtocol, Sendable {
                 }
                 record(spec, attempt, started, nil, connection, Self.outcome(of: error), fresh)
                 transportFailures += 1
-                let canRetry = spec.method.allowsRetry && transportFailures < maxAttempts && Self.isRetryable(error)
+                let canRetry = spec.allowsRetry && transportFailures < maxAttempts && Self.isRetryable(error)
                 guard canRetry else { throw HTTPClientError.unreachable }
                 // The connection may be dead (VPN route changed) while the session
                 // would reuse it: retry on a new one.

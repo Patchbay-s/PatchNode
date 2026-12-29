@@ -62,6 +62,10 @@ struct CredentialPairTests {
     @Test func basicAuthKindsUseTwoFields() {
         #expect(ServiceKind.dockerSocketProxy.credentialShape == .pair(userIsEmail: false))
         #expect(ServiceKind.nginxProxyManager.credentialShape == .pair(userIsEmail: true))
+        #expect(ServiceKind.qBittorrent.credentialShape == .pair(userIsEmail: false))
+        for kind in ServiceCategory.media.kinds where kind != .qBittorrent {
+            #expect(kind.credentialShape == .single)
+        }
         #expect(ServiceKind.proxmoxVE.credentialShape == .single)
         #expect(ServiceKind.tailscale.credentialShape == .single)
     }

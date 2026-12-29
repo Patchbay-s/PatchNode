@@ -169,34 +169,7 @@ struct ContainerDetailView: View {
         guard let action = DockerContainerAction(rawValue: option.id) else {
             return .failed(String(localized: "This target can't be acted on."))
         }
-        guard let client = await store.client(for: item.serviceID) else {
-            return .failed(String(localized: "The service is unavailable or paused; nothing was sent."))
-        }
-        let outcome: ActionOutcome
-        let sentAt = Date.now
-        do {
-            switch try await client.perform(action, on: item.host, containerID: container.id) {
-            case .done: outcome = .succeeded(String(localized: "Done."))
-            case .alreadyInState: outcome = .succeeded(String(localized: "Already in that state."))
-            }
-        } catch ServiceProviderError.unreachable where action != .start {
-            // Stop/restart answer only once the container has stopped: a timeout
-            // here usually means "still stopping". Check its state, don't resend.
-            let confirmed = (try? await client.confirm(action, on: item.host, containerID: container.id, since: sentAt)) ?? false
-            outcome = confirmed
-                ? .succeeded(String(localized: "Done (confirmed by reading the container's state)."))
-                : .failed(String(localized: "No answer in time; the action may still complete. Pull to refresh in a moment."))
-        } catch ServiceProviderError.forbidden {
-            outcome = .failed(String(localized: "Actions are disabled on this service (read-only socket proxy with POST=0, or a user without the right)."))
-        } catch ServiceProviderError.unauthorized {
-            store.reportRejectedToken(for: item.serviceID, state: .unauthorized)
-            outcome = .failed(String(localized: "The token was rejected."))
-        } catch ServiceProviderError.unexpectedStatus(404) {
-            outcome = .failed(String(localized: "This container no longer exists."))
-        } catch {
-            let reason = ServiceLoadState(error: error).message ?? String(localized: "unexpected response")
-            outcome = .failed(String(localized: "The action failed: \(reason)."))
-        }
+        let outcome = await store.perform(action, on: item.host, containerID: container.id, serviceID: item.serviceID)
         await load()
         // The lists refresh in the background: the result shows right away.
         Task { await store.refresh() }

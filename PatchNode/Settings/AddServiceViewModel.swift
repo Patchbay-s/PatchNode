@@ -8,6 +8,7 @@ import ObservabilityKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 @Observable
 @MainActor
@@ -379,6 +380,9 @@ final class AddServiceViewModel {
             SecurityProvider(id: pendingID, kind: kind, displayName: trimmedName, baseURL: url, credential: trimmedToken)
         case .homeAssistant, .glances:
             HomeServicesProvider(id: pendingID, kind: kind, displayName: trimmedName, baseURL: url, credential: trimmedToken)
+        case .radarr, .sonarr, .lidarr, .prowlarr, .qBittorrent, .seerr, .aurral, .plex:
+            // Fresh cache: the test's session is discarded with the provider.
+            MediaProvider(id: pendingID, kind: kind, displayName: trimmedName, baseURL: url, credential: trimmedToken)
         default:
             ProxmoxProvider(id: pendingID, displayName: trimmedName, baseURL: url, apiTokenValue: trimmedToken)
         }

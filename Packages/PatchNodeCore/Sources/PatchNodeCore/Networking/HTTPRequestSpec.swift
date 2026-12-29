@@ -6,6 +6,8 @@ public struct HTTPRequestSpec: Sendable {
         case post = "POST"
         /// Portainer stack updates (1.2). Like POST, never retried.
         case put = "PUT"
+        /// Removing a download from a queue (1.4). Never retried either.
+        case delete = "DELETE"
 
         /// Only reads are ever sent twice (CLAUDE.md: no retry on POST, nor
         /// on any request that changes a state).
@@ -16,18 +18,26 @@ public struct HTTPRequestSpec: Sendable {
     public var url: URL
     public var headers: [String: String]
     public var body: Data?
+    /// A GET that changes a state (Plex launches a scan with one): never sent
+    /// twice, like a POST.
+    public var isAction: Bool
 
-    public init(method: Method, url: URL, headers: [String: String] = [:], body: Data? = nil) {
+    /// Only requests that read are ever sent again.
+    public var allowsRetry: Bool { method.allowsRetry && !isAction }
+
+    public init(method: Method, url: URL, headers: [String: String] = [:], body: Data? = nil, isAction: Bool = false) {
         self.method = method
         self.url = url
         self.headers = headers
         self.body = body
+        self.isAction = isAction
     }
 
     /// Compared case-insensitively: covers Authorization, X-API-Key and X-Api-Key,
     /// plus headers no client sends today but that would carry a secret.
     static let sensitiveHeaderNames: Set<String> = [
         "authorization", "x-api-key", "proxy-authorization", "cookie", "x-auth-token",
+        "x-plex-token",
     ]
 
     /// URL without user info or query, which may carry credentials.

@@ -554,5 +554,105 @@ extension GuideText {
             "Verifica i diritti effettivi del token su un percorso (utente, ID del token, percorso):",
         "A guest vanished after a role was granted on its path (/vms/<id>, /vms): that ACL replaced PVEAuditor inherited from /. Grant 'PVEAuditor,<role>' on that path instead, then check:":
             "Un guest è sparito dopo un ruolo concesso sul suo percorso (/vms/<id>, /vms): quell’ACL ha sostituito PVEAuditor ereditato da /. Concedi invece 'PVEAuditor,<ruolo>' su quel percorso, poi verifica:",
+        "Their API has no read-only key: this one can change everything in the service. PatchNode only removes downloads from the queue, after a confirmation naming them. Keep the service reachable only through your private network.":
+            "La loro API non ha una chiave di sola lettura: questa può modificare tutto nel servizio. PatchNode rimuove solo download dalla coda, dopo una conferma che li nomina. Mantieni il servizio raggiungibile solo dalla tua rete privata.",
+        "Open Settings › General › Security and copy the API key.":
+            "Apri Settings › General › Security e copia la chiave API (API Key).",
+        "Paste it in PatchNode, with the HTTPS address of the service.":
+            "Incollala in PatchNode, con l’indirizzo HTTPS del servizio.",
+        "If the service has a URL Base (Settings › General), add it at the end of the address, for example https://media.example.com/radarr.":
+            "Se il servizio ha una URL Base (Settings › General), aggiungila alla fine dell’indirizzo, per esempio https://media.example.com/radarr.",
+        "The answer is a JSON text with the version of the service.":
+            "La risposta è un testo JSON con la versione del servizio.",
+        "Pause and resume need qBittorrent: add it to PatchNode too, and each download is shown once.":
+            "Pausa e ripresa passano da qBittorrent: aggiungi anche quello a PatchNode e ogni download comparirà una sola volta.",
+        "Films: downloads, blocked imports and coming releases.":
+            "Film: download, importazioni bloccate e prossime uscite.",
+        "PatchNode shows the films being downloaded, the imports that need you, the disks almost full and the releases of the next 30 days. A download can be removed, or blocklisted so that Radarr looks for another release.":
+            "PatchNode mostra i film in download, le importazioni che richiedono il tuo intervento, i dischi quasi pieni e le uscite dei prossimi 30 giorni. Un download può essere rimosso, o bloccato perché Radarr cerchi un’altra versione.",
+        "Radarr":
+            "Radarr",
+        "Series: downloads, blocked imports and coming episodes.":
+            "Serie: download, importazioni bloccate e prossimi episodi.",
+        "PatchNode shows the episodes being downloaded (a season pack counts once), the imports that need you, the disks almost full and the episodes of the next 30 days. A download can be removed, or blocklisted so that Sonarr looks for another release.":
+            "PatchNode mostra gli episodi in download (una stagione completa conta una volta), le importazioni che richiedono il tuo intervento, i dischi quasi pieni e gli episodi dei prossimi 30 giorni. Un download può essere rimosso, o bloccato perché Sonarr cerchi un’altra versione.",
+        "Sonarr":
+            "Sonarr",
+        "Music: downloads, blocked imports and coming albums.":
+            "Musica: download, importazioni bloccate e prossimi album.",
+        "PatchNode shows the albums being downloaded, the imports that need you, the disks almost full and the albums of the next 30 days.":
+            "PatchNode mostra gli album in download, le importazioni che richiedono il tuo intervento, i dischi quasi pieni e gli album dei prossimi 30 giorni.",
+        "Lidarr":
+            "Lidarr",
+        "Indexers that fail or stay silent.":
+            "Gli indicizzatori guasti o muti.",
+        "A single silent indexer can hold up or empty every search. PatchNode reads the last searches and points at the indexers Prowlarr put aside, those that never find anything while others do, and those that leave no trace at all.":
+            "Un solo indicizzatore muto può rallentare o svuotare ogni ricerca. PatchNode legge le ultime ricerche e segnala gli indicizzatori messi da parte da Prowlarr, quelli che non trovano mai nulla mentre altri trovano, e quelli che non lasciano alcuna traccia.",
+        "PatchNode only reads Prowlarr. Its API key could change everything though: keep the service reachable only through your private network.":
+            "PatchNode si limita a leggere Prowlarr. La sua chiave API potrebbe però modificare tutto: mantieni il servizio raggiungibile solo dalla tua rete privata.",
+        "An indexer is reported although you left it out on purpose":
+            "Viene segnalato un indicizzatore escluso di proposito",
+        "PatchNode only looks at the indexers enabled in Prowlarr. If your applications don't use this one, disable it there.":
+            "PatchNode guarda solo gli indicizzatori attivi in Prowlarr. Se le tue applicazioni non usano questo, disattivalo lì.",
+        "Prowlarr":
+            "Prowlarr",
+        "Torrents: progress, pause, resume and delete.":
+            "Torrent: avanzamento, pausa, ripresa ed eliminazione.",
+        "PatchNode shows the unfinished torrents with their speed and time left. Each can be paused, resumed or deleted, with or without its files, after a confirmation. Finished torrents that only seed are not listed.":
+            "PatchNode mostra i torrent non completati con velocità e tempo rimanente. Ognuno può essere messo in pausa, ripreso o eliminato, con o senza i suoi file, dopo una conferma. I torrent completati che condividono soltanto non sono elencati.",
+        "In qBittorrent, open Tools › Options › Web UI and turn on the web interface.":
+            "In qBittorrent, apri Strumenti › Opzioni › Interfaccia web e attiva l’interfaccia web.",
+        "Set a user name and a long password there.":
+            "Imposta lì un nome utente e una password lunga.",
+        "Enter the same user name and password in PatchNode.":
+            "Inserisci lo stesso nome utente e la stessa password in PatchNode.",
+        "qBittorrent has a single account with every right, and bans an address after a few wrong passwords (5 by default, for an hour). PatchNode sends a refused password only once, then waits for you. Keep the interface reachable only through your private network.":
+            "qBittorrent ha un solo account, con tutti i diritti, e blocca un indirizzo dopo alcune password errate (5 per impostazione predefinita, per un’ora). PatchNode invia una password rifiutata una sola volta, poi ti aspetta. Mantieni l’interfaccia raggiungibile solo dalla tua rete privata.",
+        "If qBittorrent answers 401 or shows a blank page behind the proxy, add the domain name in Server domains, in the Web UI options.":
+            "Se dietro il proxy qBittorrent risponde 401 o mostra una pagina vuota, aggiungi il dominio in Domini server, nelle opzioni dell’interfaccia web.",
+        "The answer is Ok. (or 204 with recent versions), with a session cookie.":
+            "La risposta è Ok. (o 204 con le versioni recenti), con un cookie di sessione.",
+        "qBittorrent":
+            "qBittorrent",
+        "Search films and series, and request them.":
+            "Cercare film e serie, e richiederli.",
+        "PatchNode's search finds films and series through Seerr and says whether they are already there or requested. A request is sent after a confirmation. Overseerr and Jellyseerr work the same way.":
+            "La ricerca di PatchNode trova film e serie tramite Seerr e indica se ci sono già o se sono stati richiesti. Una richiesta parte dopo una conferma. Overseerr e Jellyseerr funzionano allo stesso modo.",
+        "In Seerr, open Settings › General and copy the API key.":
+            "In Seerr, apri Impostazioni › Generale e copia la chiave API.",
+        "This key acts as the administrator: requests are approved at once. PatchNode only searches, counts the pending requests and sends the ones you confirm.":
+            "Questa chiave agisce come amministratore: le richieste sono approvate subito. PatchNode si limita a cercare, contare le richieste in sospeso e inviare quelle che confermi.",
+        "The answer counts the requests by state.":
+            "La risposta conta le richieste per stato.",
+        "Seerr":
+            "Seerr",
+        "Search music, and request an album or a track.":
+            "Cercare musica, e richiedere un album o un brano.",
+        "PatchNode's search finds albums and tracks through Aurral and requests them after a confirmation. The Media screen shows what Aurral is looking for, and the tracks waiting for your choice.":
+            "La ricerca di PatchNode trova album e brani tramite Aurral e li richiede dopo una conferma. La schermata Media mostra ciò che Aurral sta cercando e i brani in attesa della tua scelta.",
+        "In Aurral, open Settings › Profile › Security & access and create a personal API key.":
+            "In Aurral, apri Settings › Profile › Security & access e crea una chiave API personale.",
+        "Use the personal key of a user allowed to add albums. The server's own key is refused for requests, which belong to a user.":
+            "Usa la chiave personale di un utente autorizzato ad aggiungere album. La chiave del server viene rifiutata per le richieste, che appartengono a un utente.",
+        "The answer lists the music being looked for.":
+            "La risposta elenca la musica in cerca.",
+        "Aurral":
+            "Aurral",
+        "Your libraries, and launching their scan.":
+            "Le tue librerie, e l’avvio della loro scansione.",
+        "PatchNode lists the libraries of the server and can launch the scan of one of them, from the quick actions or from Shortcuts, when a new file doesn't show up.":
+            "PatchNode elenca le librerie del server e può avviare la scansione di una di esse, dalle azioni rapide o da Comandi Rapidi, quando un nuovo file non compare.",
+        "In Plex Web, open a film or an episode, then ⋯ › Get Info › View XML.":
+            "In Plex Web, apri un film o un episodio, poi ⋯ › Ottieni informazioni › Visualizza XML.",
+        "The address of the page that opens ends with X-Plex-Token= followed by the token: copy what comes after the equals sign.":
+            "L’indirizzo della pagina che si apre termina con X-Plex-Token= seguito dal token: copia ciò che viene dopo il segno di uguale.",
+        "Paste the token in PatchNode, with the HTTPS address of your server.":
+            "Incolla il token in PatchNode, con l’indirizzo HTTPS del tuo server.",
+        "This token opens your Plex account: never share it. PatchNode keeps it in the Keychain, sends it in a header and never in an address. Signing out of all devices in Plex cancels it.":
+            "Questo token apre il tuo account Plex: non condividerlo mai. PatchNode lo conserva nel portachiavi, lo invia in un’intestazione e mai in un indirizzo. Disconnettere tutti i dispositivi in Plex lo annulla.",
+        "The answer lists the libraries.":
+            "La risposta elenca le librerie.",
+        "Plex":
+            "Plex",
     ]
 }

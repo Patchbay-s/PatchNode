@@ -3,6 +3,7 @@ import PatchNodeCore
 import ObservabilityKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 import TailscaleKit
 
 extension ServiceKind {
@@ -25,6 +26,10 @@ extension ServiceKind {
 
     nonisolated var isHomeService: Bool {
         HomeServicesProvider.supportedKinds.contains(self)
+    }
+
+    nonisolated var isMedia: Bool {
+        MediaProvider.supportedKinds.contains(self)
     }
 
     /// Services at a fixed public address: the user doesn't type a URL.

@@ -11,6 +11,7 @@ import ObservabilityKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 /// The SwiftData container, shared by the app's scene, the background refresh and
 /// the App Intents (same schema, same store). Opened once per launch.
@@ -121,6 +122,7 @@ final class AppModel {
     let tailscaleStore = TailscaleStore.tailscale(secretStore: KeychainSecretStore())
     let securityStore = SecurityStore.security(secretStore: KeychainSecretStore())
     let homeStore = HomeStore.home(secretStore: KeychainSecretStore())
+    let mediaStore = MediaStore.media(secretStore: KeychainSecretStore())
     /// Terminal sessions (SSH, Proxmox consoles): a reconnection asks Face ID
     /// every time.
     @ObservationIgnored private(set) lazy var terminals = TerminalSessionStore { [lockController] reason in
@@ -157,7 +159,7 @@ final class AppModel {
     @ObservationIgnored private let pathObserver = NetworkPathObserver()
 
     var stores: [any ManagedStore] {
-        [proxmoxStore, backupStore, dockerStore, observabilityStore, tailscaleStore, securityStore, homeStore]
+        [proxmoxStore, backupStore, dockerStore, observabilityStore, tailscaleStore, securityStore, homeStore, mediaStore]
     }
 
     /// Changes whenever a store finishes a refresh or loses its services.
@@ -173,6 +175,7 @@ final class AppModel {
         tailscaleStore.configure(descriptors.filter { $0.kind == .tailscale })
         securityStore.configure(descriptors.filter { $0.kind.isSecurity })
         homeStore.configure(descriptors.filter { $0.kind.isHomeService })
+        mediaStore.configure(descriptors.filter { $0.kind.isMedia })
     }
 
     /// A service's credential was replaced in Settings: its store forgets the old
@@ -260,7 +263,9 @@ final class AppModel {
             nodes: proxmoxStore.inventory.sharedNodeLoads(),
             containerIssues: dockerStore.inventory.sharedContainerIssues(),
             guests: proxmoxStore.inventory.sharedGuestTargets(),
-            containers: dockerStore.inventory.sharedContainerTargets()
+            containers: dockerStore.inventory.sharedContainerTargets(),
+            upcoming: mediaStore.hasCalendar ? mediaStore.inventory.sharedUpcoming() : nil,
+            libraries: mediaStore.services(of: .plex).isEmpty ? nil : mediaStore.inventory.sharedLibraryTargets()
         )
     }
 
@@ -315,6 +320,10 @@ final class AppModel {
             guard !homeStore.services(of: .glances).isEmpty else { return nil }
             level = homeStore.level(of: .glances)
             headline = String(localized: "\(homeStore.inventory.glancesOverview.hosts) hosts")
+        case .media:
+            guard !mediaStore.services.isEmpty else { return nil }
+            level = mediaStore.level
+            headline = String(localized: "\(mediaStore.inventory.downloads.count) downloads")
         }
         return SharedSnapshot.Family(id: card.rawValue, title: card.title, level: SharedSnapshot.Family.Level(level), headline: headline)
     }

@@ -8,6 +8,7 @@ import ObservabilityKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
@@ -19,6 +20,7 @@ struct RootView: View {
     @Environment(TailscaleStore.self) private var tailscaleStore
     @Environment(SecurityStore.self) private var securityStore
     @Environment(HomeStore.self) private var homeStore
+    @Environment(MediaStore.self) private var mediaStore
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
     @Environment(ActionLog.self) private var actionLog
@@ -38,7 +40,7 @@ struct RootView: View {
     @State private var inactiveLockTask: Task<Void, Never>?
 
     private var stores: [any ManagedStore] {
-        [proxmoxStore, backupStore, dockerStore, observabilityStore, tailscaleStore, securityStore, homeStore]
+        [proxmoxStore, backupStore, dockerStore, observabilityStore, tailscaleStore, securityStore, homeStore, mediaStore]
     }
 
     var body: some View {

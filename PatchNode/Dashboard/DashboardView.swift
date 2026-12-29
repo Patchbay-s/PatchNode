@@ -8,11 +8,13 @@ import ProxmoxKit
 import TailscaleKit
 import SecurityKit
 import HomeServicesKit
+import MediaKit
 
 /// Dashboard cards, in the order the user chose.
 enum DashboardCard: String, CaseIterable, Identifiable, Hashable {
     case proxmox, backups, docker, observability, tailscale
     case crowdSec, nginxProxyManager, adGuardHome, homeAssistant, glances
+    case media
 
     var id: String { rawValue }
 
@@ -29,6 +31,7 @@ enum DashboardCard: String, CaseIterable, Identifiable, Hashable {
         case .adGuardHome: "AdGuard Home"
         case .homeAssistant: "Home Assistant"
         case .glances: "Glances"
+        case .media: String(localized: "Media")
         }
     }
 
@@ -54,6 +57,7 @@ enum DashboardCard: String, CaseIterable, Identifiable, Hashable {
         case .crowdSec, .nginxProxyManager, .adGuardHome: .security
         case .homeAssistant: .homeAssistant
         case .glances: .glances
+        case .media: .media
         }
     }
 }
@@ -69,14 +73,16 @@ struct DashboardView: View {
     @Environment(TailscaleStore.self) private var tailscaleStore
     @Environment(SecurityStore.self) private var securityStore
     @Environment(HomeStore.self) private var homeStore
+    @Environment(MediaStore.self) private var mediaStore
     @Query(sort: \HomeAssistantPin.sortOrder) private var pins: [HomeAssistantPin]
     @AppStorage(RefreshSettings.key) private var refreshInterval = RefreshSettings.defaultInterval
     @AppStorage(DashboardCard.orderKey) private var storedOrder = ""
     @Environment(\.modelContext) private var modelContext
     @State private var isEditingOrder = false
+    @State private var showsQuickActions = false
 
     private var stores: [any ManagedStore] {
-        [proxmoxStore, backupStore, dockerStore, observabilityStore, tailscaleStore, securityStore, homeStore]
+        [proxmoxStore, backupStore, dockerStore, observabilityStore, tailscaleStore, securityStore, homeStore, mediaStore]
     }
 
     /// Cards of the configured services only.
@@ -139,7 +145,13 @@ struct DashboardView: View {
             .navigationDestination(for: AppScreen.self) { screen in
                 ScreenView(screen: screen)
             }
+            .navigationDestination(isPresented: $showsQuickActions) { QuickActionsView() }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if hasQuickActions {
+                        Button("Quick actions", systemImage: "bolt.fill") { showsQuickActions = true }
+                    }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     if visibleCards.count > 1 {
                         Button("Reorder cards", systemImage: "arrow.up.arrow.down") {
@@ -161,6 +173,11 @@ struct DashboardView: View {
         }
     }
 
+    /// Something to restart or scan is configured.
+    private var hasQuickActions: Bool {
+        !proxmoxStore.services.isEmpty || !dockerStore.services.isEmpty || !mediaStore.services(of: .plex).isEmpty
+    }
+
     private static let columns = [GridItem(.adaptive(minimum: 340), spacing: 16, alignment: .top)]
 
     private func isConfigured(_ card: DashboardCard) -> Bool {
@@ -175,6 +192,7 @@ struct DashboardView: View {
         case .adGuardHome: !securityStore.services(of: .adGuardHome).isEmpty
         case .homeAssistant: !homeStore.services(of: .homeAssistant).isEmpty
         case .glances: !homeStore.services(of: .glances).isEmpty
+        case .media: !mediaStore.services.isEmpty
         }
     }
 
@@ -207,6 +225,7 @@ struct DashboardView: View {
         case .tailscale: TailscaleCard(store: tailscaleStore)
         case .homeAssistant: HomeAssistantCard(store: homeStore, pins: pins)
         case .glances: GlancesCard(store: homeStore)
+        case .media: MediaCard(store: mediaStore)
         }
     }
 }

@@ -56,8 +56,69 @@ struct SharedSnapshotTests {
     }
 }
 
+private func upcoming(_ id: Int) -> SharedSnapshot.UpcomingRelease {
+    .init(id: "\(id)", kind: .episode, title: "Harbour Lights", detail: "S02E05 · The Tide", date: t0, isAllDay: false)
+}
+
+private func library(_ id: Int) -> SharedSnapshot.LibraryTarget {
+    .init(id: "\(id)", serviceID: UUID(uuidString: "11111111-2222-3333-4444-555555555555")!, serviceName: "Test Plex", key: "\(id)", name: "Films")
+}
+
+@Suite("SharedSnapshot media")
+struct SharedSnapshotMediaTests {
+    @Test func boundedCapsUpcomingAndLibrariesAndKeepsNil() {
+        let snapshot = SharedSnapshot(generatedAt: t0, upcoming: (0..<50).map(upcoming), libraries: (0..<600).map(library))
+        #expect(snapshot.bounded().upcoming?.map(\.id) == (0..<20).map(String.init))
+        #expect(snapshot.bounded().libraries?.count == 500)
+        #expect(snapshot.bounded(targets: 2, upcoming: 3).upcoming?.count == 3)
+        #expect(snapshot.bounded(targets: 2, upcoming: 3).libraries?.map(\.id) == ["0", "1"])
+        #expect(SharedSnapshot(generatedAt: t0).bounded().upcoming == nil)
+        #expect(SharedSnapshot(generatedAt: t0).bounded().libraries == nil)
+    }
+
+    @Test func widgetContentFollowsUpcomingButNotLibraries() {
+        let base = SharedSnapshot(generatedAt: t0, upcoming: [upcoming(1)], libraries: [library(1)])
+        var other = base
+        other.libraries = [library(2)]
+        #expect(base.hasSameWidgetContent(as: other))
+        #expect(!base.hasSameContent(as: other))
+        other = base
+        other.upcoming = [upcoming(2)]
+        #expect(!base.hasSameWidgetContent(as: other))
+        #expect(!base.hasSameContent(as: other))
+        // No media service isn't the same as nothing coming.
+        other.upcoming = nil
+        #expect(!base.hasSameWidgetContent(as: other))
+    }
+}
+
 @Suite("SharedSnapshotStore")
 struct SharedSnapshotStoreTests {
+    /// Written by 1.2, before the media services.
+    @Test func fileWithoutMediaKeysStaysReadable() throws {
+        let store = tempStore()
+        defer { store.delete() }
+        try FileManager.default.createDirectory(at: store.fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("""
+        {"version":1,"generatedAt":1800000000,"families":[{"id":"docker","title":"Docker","level":"ok","headline":"3/3"}],
+        "nodes":[],"containerIssues":[],"guests":[],"containers":[]}
+        """.utf8).write(to: store.fileURL)
+        let snapshot = try #require(store.read())
+        #expect(snapshot.generatedAt == t0)
+        #expect(snapshot.families.map(\.id) == ["docker"])
+        #expect(snapshot.upcoming == nil)
+        #expect(snapshot.libraries == nil)
+    }
+
+    @Test func mediaRoundTripsAndIsBoundedWhenWritten() throws {
+        let store = tempStore()
+        defer { store.delete() }
+        try store.write(SharedSnapshot(generatedAt: t0, upcoming: (0..<30).map(upcoming), libraries: [library(1)]))
+        let snapshot = try #require(store.read())
+        #expect(snapshot.upcoming == (0..<20).map(upcoming))
+        #expect(snapshot.libraries == [library(1)])
+    }
+
     @Test func writeThenReadRoundTrips() throws {
         let store = tempStore()
         defer { store.delete() }

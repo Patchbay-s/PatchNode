@@ -174,31 +174,7 @@ struct GuestDetailView: View {
         guard let action = ProxmoxGuestAction(rawValue: option.id),
               let target = ProxmoxActionTarget(item: item)
         else { return .failed(String(localized: "This target can't be acted on.")) }
-        let outcome: ActionOutcome
-        do {
-            // Always the client of the service the resource came from.
-            let store = self.store
-            guard let sent = try await target.perform(action, clients: { [store] id in await store.client(for: id) }) else {
-                return .failed(String(localized: "The service is unavailable or paused; nothing was sent."))
-            }
-            let result = try await sent.client.waitForTask(node: target.node, upid: sent.upid)
-            if result.succeeded {
-                outcome = .succeeded(String(localized: "Completed (\(result.exitStatus ?? "OK"))."))
-            } else {
-                outcome = .failed(String(localized: "The task failed: \(result.exitStatus ?? "unknown error")."))
-            }
-        } catch ServiceProviderError.forbidden {
-            outcome = .failed(String(localized: "Insufficient rights: the token needs the VM.PowerMgmt privilege (e.g. the roles PVEAuditor,PatchNodePower on /vms, for the user and the token) to act on VMs and containers."))
-        } catch ServiceProviderError.unauthorized {
-            outcome = .failed(String(localized: "The token was rejected."))
-        } catch ProxmoxActionError.taskTimedOut {
-            outcome = .failed(String(localized: "Still running after 2 minutes. Check Recent tasks for the result."))
-        } catch is CancellationError {
-            outcome = .failed(String(localized: "Follow-up interrupted; the action may still complete. Check Recent tasks."))
-        } catch {
-            let reason = ServiceLoadState(error: error).message ?? String(localized: "unexpected response")
-            outcome = .failed(String(localized: "The action failed: \(reason)."))
-        }
+        let outcome = await store.perform(action, on: target)
         // Show the new state right away; the lists refresh in the background.
         await loadStatus()
         Task { await store.refresh() }

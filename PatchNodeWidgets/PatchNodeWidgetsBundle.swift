@@ -7,5 +7,6 @@ struct PatchNodeWidgetsBundle: WidgetBundle {
         GlobalStatusWidget()
         ProxmoxNodesWidget()
         ContainerIssuesWidget()
+        UpcomingReleasesWidget()
     }
 }

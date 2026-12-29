@@ -12,7 +12,7 @@ public enum CredentialShape: Sendable, Equatable {
 extension ServiceKind {
     public var credentialShape: CredentialShape {
         switch self {
-        case .dockerSocketProxy, .prometheus, .alertmanager, .adGuardHome, .glances: .pair(userIsEmail: false)
+        case .dockerSocketProxy, .prometheus, .alertmanager, .adGuardHome, .glances, .qBittorrent: .pair(userIsEmail: false)
         case .nginxProxyManager: .pair(userIsEmail: true)
         default: .single
         }

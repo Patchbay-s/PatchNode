@@ -57,6 +57,11 @@ extension SharedSnapshot {
             containerIssues: [
                 ContainerIssue(id: "1", name: "service-01", host: "docker", kind: .unhealthy),
                 ContainerIssue(id: "2", name: "service-02", host: "docker", kind: .exitedWithError),
+            ],
+            upcoming: [
+                UpcomingRelease(id: "1", kind: .episode, title: "Harbour Lights", detail: "S03E04 · The Tide", date: .now.addingTimeInterval(3_600), isAllDay: false),
+                UpcomingRelease(id: "2", kind: .movie, title: "Northbound", detail: nil, date: .now.addingTimeInterval(2 * 86_400), isAllDay: true),
+                UpcomingRelease(id: "3", kind: .album, title: "The Paper Kites Club", detail: "Slow Weather", date: .now.addingTimeInterval(5 * 86_400), isAllDay: true),
             ]
         )
     }

@@ -308,6 +308,13 @@ final class ServiceStore<Snapshot: Sendable, Inventory> {
         }
     }
 
+    /// After an action: a refresh already in flight may have read the service
+    /// before it, so another one follows. Paused services stay paused.
+    func refreshAfterAction() async {
+        if let refreshTask { await refreshTask.value }
+        await refresh()
+    }
+
     /// Refresh from a background task (BGAppRefreshTask). Call `enterBackground()`
     /// first (a cold launch in the background never sees a scene phase): tokens
     /// are then read from the Keychain for this refresh only, never cached.

@@ -5,6 +5,7 @@ public enum ServiceCategory: String, Sendable, CaseIterable, Hashable {
     case observability
     case networkAndSecurity
     case home
+    case media
 
     /// Kinds of this category, in display order.
     public var kinds: [ServiceKind] {
@@ -14,6 +15,7 @@ public enum ServiceCategory: String, Sendable, CaseIterable, Hashable {
         case .observability: [.prometheus, .alertmanager, .grafana, .uptimeKuma, .glances]
         case .networkAndSecurity: [.tailscale, .crowdSec, .nginxProxyManager, .adGuardHome]
         case .home: [.homeAssistant]
+        case .media: [.radarr, .sonarr, .lidarr, .prowlarr, .qBittorrent, .seerr, .aurral, .plex]
         }
     }
 }
